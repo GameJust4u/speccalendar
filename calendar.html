@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Спецухи</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f0e1a">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  :root{
+    --bg:#0f0e1a; --panel:rgba(30,27,52,.72); --panel2:rgba(44,39,78,.85);
+    --text:#eeeaff; --muted:#9b94c8; --line:rgba(167,139,250,.22);
+    --a:#a78bfa; --b:#2dd4bf; --c:#f472b6;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:
+      radial-gradient(1100px 700px at 75% -10%, rgba(88,60,180,.35) 0%, transparent 60%),
+      radial-gradient(900px 600px at 10% 110%, rgba(45,212,191,.10) 0%, transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+    min-height:100vh; display:flex; justify-content:center;
+    padding:max(24px, env(safe-area-inset-top)) 12px 32px;
+  }
+  .wrap{width:100%; max-width:880px;}
+
+  /* ── Шапка ── */
+  header{text-align:center; margin-bottom:20px;}
+  .badge{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:.72rem; font-weight:700; letter-spacing:2.5px; text-transform:uppercase;
+    color:var(--muted); border:1px solid var(--line);
+    background:var(--panel); border-radius:999px; padding:6px 14px;
+    margin-bottom:12px; backdrop-filter:blur(8px);
+  }
+  .badge .pulse{width:8px; height:8px; border-radius:50%; background:var(--b);
+    box-shadow:0 0 10px var(--b); animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:.35;}}
+  h1{
+    font-size:clamp(1.3rem,4.5vw,2rem); font-weight:800; letter-spacing:.06em;
+    background:linear-gradient(90deg,var(--a),var(--c) 50%,var(--b));
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .subtitle{color:var(--muted); font-size:.85rem; margin-top:6px; letter-spacing:.4px;}
+
+  /* ── Панель управления ── */
+  .controls{
+    display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap;
+    background:var(--panel); border:1px solid var(--line); border-radius:18px;
+    padding:12px 16px; margin-bottom:14px; backdrop-filter:blur(10px);
+    box-shadow:0 10px 40px rgba(0,0,0,.35);
+  }
+  button, select{
+    background:var(--panel2); color:var(--text); border:1px solid var(--line);
+    border-radius:12px; padding:9px 16px; font-size:.95rem; font-weight:600;
+    cursor:pointer; transition:.18s; font-family:inherit;
+  }
+  button:hover, select:hover{border-color:var(--a); box-shadow:0 0 16px rgba(167,139,250,.35); transform:translateY(-1px);}
+  button:active{transform:translateY(0);}
+  #prev,#next{width:44px; font-size:1.1rem; border-radius:12px;}
+  #todayBtn{border-color:rgba(45,212,191,.4);}
+  #todayBtn:hover{border-color:var(--b); box-shadow:0 0 16px rgba(45,212,191,.35);}
+  select{padding:9px 12px;}
+  .month-name{min-width:200px; text-align:center; font-weight:800; font-size:1.1rem; letter-spacing:.03em;}
+
+  /* ── Фильтры ── */
+  .legend{display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:18px;}
+  .chip-btn{
+    display:inline-flex; align-items:center; gap:8px; font-weight:700;
+    border-radius:999px; padding:8px 20px;
+  }
+  .chip-btn .dot{width:11px; height:11px; border-radius:50%;}
+  .chip-btn[data-set="A"] .dot{background:var(--a); box-shadow:0 0 8px var(--a);}
+  .chip-btn[data-set="B"] .dot{background:var(--b); box-shadow:0 0 8px var(--b);}
+  .chip-btn[data-set="C"] .dot{background:var(--c); box-shadow:0 0 8px var(--c);}
+  .chip-btn.off{opacity:.35; filter:saturate(.4);}
+
+  /* ── Сетка ── */
+  .grid{display:grid; grid-template-columns:repeat(7,1fr); gap:7px;}
+  .dow{text-align:center; color:var(--muted); font-size:.75rem; font-weight:700; letter-spacing:.1em; padding:6px 0; text-transform:uppercase;}
+  .day{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    min-height:92px; padding:8px 9px; display:flex; flex-direction:column; gap:5px;
+    transition:.2s; backdrop-filter:blur(6px); position:relative;
+  }
+  .day:hover{border-color:rgba(167,139,250,.5); transform:translateY(-2px);
+    box-shadow:0 8px 24px rgba(0,0,0,.4);}
+  .day.weekend{background:rgba(44,39,78,.55);}
+  .day.other{opacity:.24;}
+  .day.today{border:2px solid var(--b); box-shadow:0 0 20px rgba(45,212,191,.45), inset 0 0 24px rgba(45,212,191,.08);}
+  .day .num{font-size:.85rem; font-weight:800; color:var(--muted);}
+  .day.today .num{color:var(--b); text-shadow:0 0 8px rgba(45,212,191,.8);}
+  .day .nums{display:flex; flex-wrap:wrap; gap:4px; margin-top:auto;}
+  .pill{
+    font-size:.72rem; font-weight:800; padding:2px 8px; border-radius:999px;
+    color:#120f22; transition:opacity .25s;
+  }
+  .pill.A{background:var(--a);}
+  .pill.B{background:var(--b);}
+  .pill.C{background:var(--c);}
+  .day.hiddenA .pill.A, .day.hiddenB .pill.B, .day.hiddenC .pill.C{display:none;}
+  .day.dimA .pill.A, .day.dimB .pill.B, .day.dimC .pill.C{opacity:.12;}
+
+  .todaybar{display:flex; justify-content:center; margin-top:16px;}
+  #todayBtn2{border-color:rgba(45,212,191,.4); color:var(--b);}
+
+  footer{
+    text-align:center; color:var(--muted); font-size:.8rem; margin-top:22px; line-height:1.7;
+    border-top:1px solid var(--line); padding-top:16px;
+  }
+  footer .cnums{font-weight:700;}
+  footer .cnums .A{color:var(--a);} footer .cnums .B{color:var(--b);} footer .cnums .C{color:var(--c);}
+
+  @media (max-width:560px){
+    .day{min-height:64px; padding:5px 6px; border-radius:11px;}
+    .pill{font-size:.6rem; padding:1px 5px;}
+    .day .num{font-size:.72rem;}
+    .month-name{min-width:130px; font-size:.95rem;}
+    .controls{padding:10px 10px; gap:7px;}
+    button{padding:8px 11px; font-size:.85rem;}
+    .chip-btn{padding:7px 14px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="badge"><span class="pulse"></span>Цикл A &rarr; B &rarr; C</div>
+    <h1>КАЛЕНДАРЬ ЦИКЛА СПЕЦОПЕРАЦИЙ</h1>
+    <div class="subtitle">Отсчёт с 1 ноября 2026 — день A</div>
+  </header>
+
+  <div class="controls">
+    <button id="prev" aria-label="Предыдущий месяц">&#8592;</button>
+    <span class="month-name" id="monthName"></span>
+    <button id="next" aria-label="Следующий месяц">&#8594;</button>
+    <select id="yearSel"></select>
+    <button id="todayBtn">Сегодня</button>
+  </div>
+
+  <div class="legend">
+    <button class="chip-btn" data-set="A"><span class="dot"></span>A</button>
+    <button class="chip-btn" data-set="B"><span class="dot"></span>B</button>
+    <button class="chip-btn" data-set="C"><span class="dot"></span>C</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="todaybar"><button id="todayBtn2" style="display:none">Вернуться к сегодняшнему дню</button></div>
+
+  <footer>
+    <div>Цикл: A &rarr; B &rarr; C каждый день, отсчёт с 1 ноября 2026 (день A).</div>
+    <div class="cnums"><span class="A">A: 65, 70, 72, 74, 80</span> &nbsp;&bull;&nbsp; <span class="B">B: 71, 73, 75, 77, 79</span> &nbsp;&bull;&nbsp; <span class="C">C: 66, 67, 68, 69, 76, 78</span></div>
+  </footer>
+</div>
+
+<script>
+const SETS = {
+  A:[65,70,72,74,80],
+  B:[71,73,75,77,79],
+  C:[66,67,68,69,76,78]
+};
+const ORDER = ['A','B','C'];
+const CYCLE_START = {y:2026, m:10, d:1}; // 1 ноября 2026 — день A
+const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const DOW = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+
+const today = new Date();
+const state = {y:today.getFullYear(), m:today.getMonth()};
+const filter = {A:false, B:false, C:false};
+
+function groupFor(y, m, d){
+  const start = Date.UTC(CYCLE_START.y, CYCLE_START.m, CYCLE_START.d);
+  const cur = Date.UTC(y, m, d);
+  let idx = Math.round((cur - start) / 86400000) % 3;
+  idx = ((idx % 3) + 3) % 3;
+  return ORDER[idx];
+}
+
+function render(){
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  DOW.forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'dow'; el.textContent = d;
+    grid.appendChild(el);
+  });
+  document.getElementById('monthName').textContent = MONTHS[state.m] + ' ' + state.y;
+
+  const first = new Date(state.y, state.m, 1);
+  const firstDow = (first.getDay() + 6) % 7;
+  const daysInMonth = new Date(state.y, state.m + 1, 0).getDate();
+  const prevDays = new Date(state.y, state.m, 0).getDate();
+
+  const cells = [];
+  for(let i = firstDow - 1; i >= 0; i--) cells.push({d:prevDays - i, other:true});
+  for(let d = 1; d <= daysInMonth; d++) cells.push({d, other:false});
+  while(cells.length % 7 !== 0) cells.push({d:cells.length - firstDow - daysInMonth + 1, other:true});
+
+  cells.forEach((c, i) => {
+    const el = document.createElement('div');
+    let cls = 'day';
+    if(c.other) cls += ' other';
+    if(i % 7 >= 5) cls += ' weekend';
+    const isToday = !c.other && c.d === today.getDate() && state.m === today.getMonth() && state.y === today.getFullYear();
+    if(isToday) cls += ' today';
+    el.className = cls;
+
+    const num = document.createElement('div');
+    num.className = 'num';
+    num.textContent = c.d;
+    el.appendChild(num);
+
+    let y = state.y, m = state.m;
+    if(c.other){
+      if(c.d > 20){ m--; if(m < 0){ m = 11; y--; } }
+      else { m++; if(m > 11){ m = 0; y++; } }
+    }
+    const g = groupFor(y, m, c.d);
+    const nums = document.createElement('div');
+    nums.className = 'nums';
+    SETS[g].forEach(n => {
+      const p = document.createElement('span');
+      p.className = 'pill ' + g;
+      p.textContent = n;
+      nums.appendChild(p);
+    });
+    el.appendChild(nums);
+    grid.appendChild(el);
+  });
+
+  applyFilter();
+  const sameMonth = state.y === today.getFullYear() && state.m === today.getMonth();
+  document.getElementById('todayBtn2').style.display = sameMonth ? 'none' : 'inline-block';
+}
+
+function applyFilter(){
+  const grid = document.getElementById('grid');
+  const active = ORDER.filter(s => !filter[s]);
+  const allOff = active.length === 0;
+  ORDER.forEach(s => {
+    const dimCls = 'dim' + s;
+    const hideCls = 'hidden' + s;
+    grid.querySelectorAll('.day').forEach(el => {
+      el.classList.remove(dimCls, hideCls);
+      if(allOff) el.classList.add(dimCls);
+      else if(active.length < 3 && !active.includes(s)) el.classList.add(dimCls);
+    });
+  });
+  document.querySelectorAll('.chip-btn').forEach(b => {
+    b.classList.toggle('off', filter[b.dataset.set]);
+  });
+}
+
+document.getElementById('prev').onclick = () => { state.m--; if(state.m<0){state.m=11; state.y--;} render(); };
+document.getElementById('next').onclick = () => { state.m++; if(state.m>11){state.m=0; state.y++;} render(); };
+document.getElementById('todayBtn').onclick = () => { state.y=today.getFullYear(); state.m=today.getMonth(); render(); };
+document.getElementById('todayBtn2').onclick = () => { state.y=today.getFullYear(); state.m=today.getMonth(); render(); };
+const yearSel = document.getElementById('yearSel');
+for(let y = 2026; y <= 2050; y++){
+  const o = document.createElement('option');
+  o.value = y; o.textContent = y;
+  yearSel.appendChild(o);
+}
+yearSel.value = state.y;
+yearSel.onchange = () => { state.y = +yearSel.value; render(); };
+document.querySelectorAll('.chip-btn').forEach(b => {
+  b.onclick = () => { filter[b.dataset.set] = !filter[b.dataset.set]; applyFilter(); };
+});
+
+render();
+</script>
+</body>
+</html>
