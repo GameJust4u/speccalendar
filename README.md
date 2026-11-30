@@ -7,12 +7,6 @@
 - apple-touch-icon.png — иконка для iPhone
 - favicon-96.png — иконка для вкладки
 
-## Публикация на GitHub Pages
-1. Залей все файлы в корень репозитория.
-2. calendar.html переименуй в index.html.
-3. Settings -> Pages: Deploy from a branch, main, / (root).
-4. Адрес: https://<логин>.github.io/<репозиторий>/
-
 ## Установка как приложение
 - Android (Chrome): меню ⋮ -> «Добавить на главный экран».
 - iPhone (Safari): «Поделиться» -> «На экран “Домой”».
