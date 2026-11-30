@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Спецухи</title>
+<style>
+  :root{
+    --bg:#0f0e1a; --panel:#1a1830; --panel2:#221f3d; --text:#eeeaff;
+    --muted:#8b86b8; --line:#35315c;
+    --a:#a78bfa; --b:#2dd4bf; --c:#f472b6;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:radial-gradient(1200px 800px at 70% -10%, #2a2150 0%, var(--bg) 55%);
+    color:var(--text); font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+    min-height:100vh; display:flex; justify-content:center; padding:24px 12px;
+  }
+  .wrap{width:100%; max-width:860px;}
+  header{text-align:center; margin-bottom:18px;}
+  h1{font-size:1.5rem; font-weight:700; letter-spacing:.5px;
+     background:linear-gradient(90deg,var(--a),var(--c),var(--b));
+     -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;}
+  .controls{display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+  button{background:var(--panel2); color:var(--text); border:1px solid var(--line);
+    border-radius:10px; padding:8px 14px; font-size:.95rem; cursor:pointer; transition:.15s;}
+  button:hover{border-color:var(--a); box-shadow:0 0 12px rgba(167,139,250,.35);}
+  select{background:var(--panel2); color:var(--text); border:1px solid var(--line);
+    border-radius:10px; padding:8px 10px; font-size:.95rem;}
+  .month-name{min-width:190px; text-align:center; font-weight:700; font-size:1.05rem;}
+  .legend{display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:16px;}
+  .chip-btn{display:inline-flex; align-items:center; gap:7px; font-weight:600;}
+  .chip-btn .dot{width:12px; height:12px; border-radius:50%;}
+  .chip-btn[data-set="A"] .dot{background:var(--a);}
+  .chip-btn[data-set="B"] .dot{background:var(--b);}
+  .chip-btn[data-set="C"] .dot{background:var(--c);}
+  .chip-btn.off{opacity:.35;}
+  .grid{display:grid; grid-template-columns:repeat(7,1fr); gap:6px;}
+  .dow{text-align:center; color:var(--muted); font-size:.8rem; font-weight:600; padding:4px 0;}
+  .day{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    min-height:86px; padding:7px 8px; display:flex; flex-direction:column; gap:5px;
+    transition:.15s;
+  }
+  .day.weekend{background:var(--panel2);}
+  .day.other{opacity:.28;}
+  .day.today{border:2px solid var(--b); box-shadow:0 0 14px rgba(45,212,191,.45);}
+  .day .num{font-size:.85rem; font-weight:700; color:var(--muted);}
+  .day.today .num{color:var(--b);}
+  .day .nums{display:flex; flex-wrap:wrap; gap:4px; margin-top:auto;}
+  .pill{font-size:.72rem; font-weight:700; padding:2px 7px; border-radius:999px; color:#120f22;}
+  .pill.A{background:var(--a);}
+  .pill.B{background:var(--b);}
+  .pill.C{background:var(--c);}
+  .day.hiddenA .pill.A, .day.hiddenB .pill.B, .day.hiddenC .pill.C{display:none;}
+  .day.dimA .pill.A, .day.dimB .pill.B, .day.dimC .pill.C{opacity:.15;}
+  .todaybar{display:flex; justify-content:center; margin-top:16px;}
+  footer{text-align:center; color:var(--muted); font-size:.8rem; margin-top:18px; line-height:1.5;}
+  @media (max-width:560px){
+    .day{min-height:66px; padding:5px 6px;}
+    .pill{font-size:.62rem; padding:1px 5px;}
+    .day .num{font-size:.72rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>КАЛЕНДАРЬ ЦИКЛА СПЕЦОПЕРАЦИЙ</h1></header>
+
+  <div class="controls">
+    <button id="prev">&#8592;</button>
+    <span class="month-name" id="monthName"></span>
+    <button id="next">&#8594;</button>
+    <select id="yearSel"></select>
+    <button id="todayBtn">Сегодня</button>
+  </div>
+
+  <div class="legend">
+    <button class="chip-btn" data-set="A"><span class="dot"></span>A</button>
+    <button class="chip-btn" data-set="B"><span class="dot"></span>B</button>
+    <button class="chip-btn" data-set="C"><span class="dot"></span>C</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="todaybar"><button id="todayBtn2" style="display:none">Вернуться к сегодняшнему дню</button></div>
+
+  <footer>
+    Цикл: A &rarr; B &rarr; C каждый день, отсчёт с 1 ноября 2026 (день A).<br>
+    A: 65, 70, 72, 74, 80 &nbsp;&bull;&nbsp; B: 71, 73, 75, 77, 79 &nbsp;&bull;&nbsp; C: 66, 67, 68, 69, 76, 78
+  </footer>
+</div>
+
+<script>
+const SETS = {
+  A:[65,70,72,74,80],
+  B:[71,73,75,77,79],
+  C:[66,67,68,69,76,78]
+};
+const ORDER = ['A','B','C'];
+const CYCLE_START = {y:2026, m:10, d:1}; // 1 ноября 2026 — день A
+const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const DOW = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+
+const today = new Date();
+const state = {y:today.getFullYear(), m:today.getMonth()};
+const filter = {A:false, B:false, C:false};
+
+// к какой группе относится дата
+function groupFor(y, m, d){
+  const start = Date.UTC(CYCLE_START.y, CYCLE_START.m, CYCLE_START.d);
+  const cur = Date.UTC(y, m, d);
+  let idx = Math.round((cur - start) / 86400000) % 3;
+  idx = ((idx % 3) + 3) % 3;
+  return ORDER[idx];
+}
+
+function render(){
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  DOW.forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'dow'; el.textContent = d;
+    grid.appendChild(el);
+  });
+  document.getElementById('monthName').textContent = MONTHS[state.m] + ' ' + state.y;
+
+  const first = new Date(state.y, state.m, 1);
+  const firstDow = (first.getDay() + 6) % 7; // 0 = Пн
+  const daysInMonth = new Date(state.y, state.m + 1, 0).getDate();
+  const prevDays = new Date(state.y, state.m, 0).getDate();
+
+  const cells = [];
+  for(let i = firstDow - 1; i >= 0; i--){
+    cells.push({d:prevDays - i, other:true});
+  }
+  for(let d = 1; d <= daysInMonth; d++){
+    cells.push({d, other:false});
+  }
+  while(cells.length % 7 !== 0){
+    cells.push({d:cells.length - firstDow - daysInMonth + 1, other:true});
+  }
+
+  cells.forEach(c => {
+    const el = document.createElement('div');
+    let cls = 'day';
+    if(c.other) cls += ' other';
+    const dow = (cells.indexOf(c) % 7);
+    if(dow >= 5) cls += ' weekend';
+    const isToday = !c.other && c.d === today.getDate() && state.m === today.getMonth() && state.y === today.getFullYear();
+    if(isToday) cls += ' today';
+    el.className = cls;
+
+    const num = document.createElement('div');
+    num.className = 'num';
+    num.textContent = c.d;
+    el.appendChild(num);
+
+    let y = state.y, m = state.m;
+    if(c.other){
+      if(c.d > 20){ // из предыдущего месяца
+        m--; if(m < 0){ m = 11; y--; }
+      } else {      // из следующего
+        m++; if(m > 11){ m = 0; y++; }
+      }
+    }
+    const g = groupFor(y, m, c.d);
+    const nums = document.createElement('div');
+    nums.className = 'nums';
+    SETS[g].forEach(n => {
+      const p = document.createElement('span');
+      p.className = 'pill ' + g;
+      p.textContent = n;
+      nums.appendChild(p);
+    });
+    el.appendChild(nums);
+    grid.appendChild(el);
+  });
+
+  applyFilter();
+  const sameMonth = state.y === today.getFullYear() && state.m === today.getMonth();
+  document.getElementById('todayBtn2').style.display = sameMonth ? 'none' : 'inline-block';
+}
+
+function applyFilter(){
+  const grid = document.getElementById('grid');
+  const active = ORDER.filter(s => !filter[s]);
+  const allOff = active.length === 0;
+  ORDER.forEach(s => {
+    const dimCls = 'dim' + s;
+    const hideCls = 'hidden' + s;
+    grid.querySelectorAll('.day').forEach(el => {
+      el.classList.remove(dimCls, hideCls);
+      if(allOff) el.classList.add(dimCls);
+      else if(active.length < 3 && s !== active[0]) el.classList.add(dimCls);
+    });
+  });
+  document.querySelectorAll('.chip-btn').forEach(b => {
+    b.classList.toggle('off', filter[b.dataset.set]);
+  });
+}
+
+document.getElementById('prev').onclick = () => {
+  state.m--; if(state.m < 0){ state.m = 11; state.y--; } render();
+};
+document.getElementById('next').onclick = () => {
+  state.m++; if(state.m > 11){ state.m = 0; state.y++; } render();
+};
+document.getElementById('todayBtn').onclick = () => {
+  state.y = today.getFullYear(); state.m = today.getMonth(); render();
+};
+document.getElementById('todayBtn2').onclick = () => {
+  state.y = today.getFullYear(); state.m = today.getMonth(); render();
+};
+const yearSel = document.getElementById('yearSel');
+for(let y = 2026; y <= 2050; y++){
+  const o = document.createElement('option');
+  o.value = y; o.textContent = y;
+  yearSel.appendChild(o);
+}
+yearSel.value = state.y;
+yearSel.onchange = () => { state.y = +yearSel.value; render(); };
+document.querySelectorAll('.chip-btn').forEach(b => {
+  b.onclick = () => { filter[b.dataset.set] = !filter[b.dataset.set]; applyFilter(); };
+});
+
+render();
+</script>
+</body>
+</html>
