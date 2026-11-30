@@ -1,7 +1,7 @@
 # Спецухи — календарь цикла спецопераций
 
 ## Файлы
-- calendar.html — страничка (публикуй как index.html)
+- index.html — страничка
 - manifest.webmanifest — описание приложения (PWA)
 - icon-512.png, icon-192.png — иконки для Android
 - apple-touch-icon.png — иконка для iPhone
