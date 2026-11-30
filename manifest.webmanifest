@@ -1,0 +1,13 @@
+{
+  "name": "Цикл спецопераций*",
+  "short_name": "Цикл",
+  "description": "Календарь цикла спецопераций: группы A, B, C на годы вперёд",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#1a0f2e",
+  "theme_color": "#1a0f2e",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
