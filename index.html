@@ -127,6 +127,19 @@
     button{padding:8px 11px; font-size:.85rem;}
     .chip-btn{padding:7px 14px;}
   }
+
+  /* ── Копирование ── */
+  .copybar{display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:16px;}
+  .copybtn{border-color:rgba(45,212,191,.4);}
+  .copybtn:hover{border-color:var(--b); box-shadow:0 0 16px rgba(45,212,191,.35);}
+  #toast{
+    position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px);
+    background:var(--panel2); color:var(--text); border:1px solid var(--b);
+    border-radius:12px; padding:10px 18px; font-weight:700; font-size:.9rem;
+    opacity:0; pointer-events:none; transition:.25s; z-index:50;
+    box-shadow:0 8px 30px rgba(0,0,0,.5);
+  }
+  #toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
 </style>
 </head>
 <body>
@@ -149,6 +162,10 @@
     <button class="chip-btn" data-set="A"><span class="dot"></span>A</button>
     <button class="chip-btn" data-set="B"><span class="dot"></span>B</button>
     <button class="chip-btn" data-set="C"><span class="dot"></span>C</button>
+  </div>
+
+  <div class="copybar">
+    <button id="copyPhrase" class="copybtn">Копировать фразу</button>
   </div>
 
   <div class="grid" id="grid"></div>
@@ -275,7 +292,49 @@ document.querySelectorAll('.chip-btn').forEach(b => {
   b.onclick = () => { filter[b.dataset.set] = !filter[b.dataset.set]; applyFilter(); };
 });
 
+
+/* ── Копирование в буфер ── */
+const LINK_PREFIX = '<u><link=500&500&';
+const PHRASE = 'Сегодня спецоперации со звездой на ';
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._h);
+  showToast._h = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function copyToClipboard(text, okMsg){
+  const done = () => showToast(okMsg);
+  const fail = () => showToast('Не удалось скопировать');
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done, fail));
+  } else {
+    fallbackCopy(text, done, fail);
+  }
+}
+
+function fallbackCopy(text, done, fail){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  try {
+    document.execCommand('copy') ? done() : fail();
+  } catch(e){ fail(); }
+  document.body.removeChild(ta);
+}
+
+document.getElementById('copyPhrase').onclick = function(){
+  const g = groupFor(today.getFullYear(), today.getMonth(), today.getDate());
+  const tags = SETS[g].map(n => LINK_PREFIX + n + '>' + n + '</link></u>').join(' ');
+  copyToClipboard(PHRASE + tags, 'Скопирована фраза: цикл ' + g);
+};
+
 render();
 </script>
+  <div id="toast"></div>
 </body>
 </html>
