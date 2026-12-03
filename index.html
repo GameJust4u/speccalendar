@@ -295,7 +295,7 @@ document.querySelectorAll('.chip-btn').forEach(b => {
 
 /* ── Копирование в буфер ── */
 const LINK_PREFIX = '<u><link=500&500&';
-const PHRASE = 'Сегодня спецоперации со звездой на ';
+const PHRASE = 'Сегодня спецоперации со звездой на:\n';
 
 function showToast(msg){
   const t = document.getElementById('toast');
@@ -329,7 +329,7 @@ function fallbackCopy(text, done, fail){
 
 document.getElementById('copyPhrase').onclick = function(){
   const g = groupFor(today.getFullYear(), today.getMonth(), today.getDate());
-  const tags = SETS[g].map(n => LINK_PREFIX + n + '>' + n + '</link></u>').join(' ');
+  const tags = SETS[g].map(n => LINK_PREFIX + n + '>' + n + '</link></u>').join('\u00A0\u00A0\u00A0\u00A0');
   copyToClipboard(PHRASE + tags, 'Скопирована фраза: цикл ' + g);
 };
 
