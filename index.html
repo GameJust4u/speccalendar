@@ -129,9 +129,17 @@
   }
 
   /* ── Копирование ── */
-  .copybar{display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:16px;}
+  .copybar{display:flex; justify-content:center; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:16px;}
   .copybtn{border-color:rgba(45,212,191,.4);}
   .copybtn:hover{border-color:var(--b); box-shadow:0 0 16px rgba(45,212,191,.35);}
+  .chk{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:.9rem; font-weight:600; color:var(--muted);
+    cursor:pointer; user-select:none;
+  }
+  .chk input{
+    accent-color:var(--b); width:16px; height:16px; cursor:pointer;
+  }
   #toast{
     position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px);
     background:var(--panel2); color:var(--text); border:1px solid var(--b);
@@ -166,6 +174,7 @@
 
   <div class="copybar">
     <button id="copyPhrase" class="copybtn">Копировать фразу</button>
+    <label class="chk" id="chk73wrap" style="display:none"><input type="checkbox" id="skip73"><span>убрать 73</span></label>
   </div>
 
   <div class="grid" id="grid"></div>
@@ -256,6 +265,11 @@ function render(){
   applyFilter();
   const sameMonth = state.y === today.getFullYear() && state.m === today.getMonth();
   document.getElementById('todayBtn2').style.display = sameMonth ? 'none' : 'inline-block';
+
+  /* Галочка «убрать 73» — только если сегодня день группы B */
+  const gToday = groupFor(today.getFullYear(), today.getMonth(), today.getDate());
+  document.getElementById('chk73wrap').style.display = gToday === 'B' ? 'inline-flex' : 'none';
+  document.getElementById('skip73').checked = false;
 }
 
 function applyFilter(){
@@ -329,8 +343,11 @@ function fallbackCopy(text, done, fail){
 
 document.getElementById('copyPhrase').onclick = function(){
   const g = groupFor(today.getFullYear(), today.getMonth(), today.getDate());
-  const tags = SETS[g].map(n => LINK_PREFIX + n + '>' + n + '</link></u>').join('\u00A0\u00A0\u00A0\u00A0');
-  copyToClipboard(PHRASE + tags, 'Скопирована фраза: цикл ' + g);
+  const skip = document.getElementById('skip73').checked;
+  const list = SETS[g].filter(n => !(skip && n === 73));
+  const tags = list.map(n => LINK_PREFIX + n + '>' + n + '</link></u>')
+                   .join('\u00A0\u00A0\u00A0\u00A0');
+  copyToClipboard(PHRASE + tags, 'Скопирована фраза: цикл ' + g + (skip && list.length < SETS[g].length ? ' (без 73)' : ''));
 };
 
 render();
